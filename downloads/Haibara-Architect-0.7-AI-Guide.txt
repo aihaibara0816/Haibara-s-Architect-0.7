@@ -1,0 +1,1119 @@
+# Haibara’s Architect 0.7 AI 学习精简包
+
+这个包用于让同学和其他 AI 理解 Architect 的架构、研究方法与 Minecraft 建造流程，并运行 0.7 的通用小场景。完整建筑案例、历史运行结果、模型成果、图片、字体和逐案例 ZIP 均未收入。原仓库的案例仍保留，精简只是另外制作一个上传包。
+
+源仓库：https://github.com/aihaibara0816/Haibara-s-Architect-0.7
+
+固定源版本：`48dab2034cda37941c616a874ab07af0650004fe`。整理日期：2026-12-01。保留的原文件逐个核对 Git 内容指纹，未修改代码和原有协议版本；新增说明和精简入口在 `PACKAGE_MANIFEST.json` 中单独标记。
+
+## 发给其他 AI 的顺序
+
+1. 先上传 `AI_UPLOAD/01_START_HERE.txt`，再复制 `AI_PROMPTS.md` 中的「首次阅读」提示词。这个文本已经合并项目说明、六领域规则、工作流、能力边界和模型接入说明。
+2. 要写代码或生成 NBT，再提供相应的 `CORE` 与 `CONTRACTS` 分卷；需要旧几何、证据导入或模型格式时，再提供 `LEGACY` 分卷。文件顺序和原始路径写在每卷中。
+3. 如果 AI 能解压和运行文件，可以直接提供整个 ZIP，让它先读本 README。不能读取 ZIP 的界面使用分卷 TXT。不要把同一内容的源码和分卷全部重复上传。
+4. 关键词用来说明任务，实际规则以文件为准。上传资料只是本次对话的参考材料，不等于训练模型、永久记忆、安装 Skill 或自动连接 Minecraft。
+
+## 保留的架构
+
+```text
+用户目标、参考资料与已有边界
+  → knowledge/workflow07.json 和 docs/knowledge07/*
+  → JSON 请求与宿主固定的约束
+  ├─ workflow06.py + design_handoff.py + variation06.py → 规划 JSON
+  └─ habitat07.py → 有限尺寸配方 → support/vendor → scene.nbt
+  → 最终 NBT 回读与重放 → 视觉检查 → 游戏内验证 → 新版本修订
+```
+
+规划路线不会输出 NBT。场景路线目前有六种配方：`tree`、`planter`、`reading-room`、`workshop-bay`、`pipe-rack`、`fixed-roof-tank`。不要把这些理解成任意建筑自动生成器。
+
+`ha03/architect/` 和 schema 保留证据、比例、建筑参数、体素化、NBT 导出与模型研究的早期基础。`support/` 是实际运行依赖。`docs/design_catalog.json` 被规划编译器直接读取，因此不能当普通说明文档删除。
+
+`case/` 只留下被 `hafusion` 旧模块引用的少量几何和 NBT 基础代码，没有案例输入、运行结果或建筑成品。`research_lab/` 仅留缓存、证据仲裁、对齐等共用模块。`upstream/PlanCraft/` 保留来源、许可和旧 QA 所依赖的代码。它们不是可随意删除的展示素材。
+
+## 精简目录
+
+```text
+Haibara-Architect-0.7-AI-Lite/
+├─ README.md                    本包使用入口
+├─ AI_PROMPTS.md                可复制提示词与关键词
+├─ SELECTION_REPORT.md          全目录保留、归档、排除依据
+├─ PACKAGE_MANIFEST.json        本包文件、来源版本和校验信息
+├─ VALIDATION.json              本包实际验证结果
+├─ AI_UPLOAD/                   普通聊天 AI 可读的 TXT 分卷
+├─ AGENTS.md / ATTRIBUTION.md / LICENSE-NOTICE.md / VERSION
+├─ requirements*.txt            依赖声明
+├─ agent_config.json            原版兼容登记，不表示案例已随包提供
+├─ knowledge/ + prompts/        规则与原始模型角色合同
+├─ docs/                        当前工作流、模型合同和运行时目录数据
+├─ hafusion/                    通用编排、场景、规划、旧几何模块
+├─ support/                     方块状态、NBT、检查与辅助代码
+├─ ha03/                        保留基础架构、schema 和必要上游代码
+├─ case/src/ + case/vendor/     旧核心模块仍引用的程序，无案例数据
+├─ research_lab/ + upstream/    共用依赖与来源许可
+├─ examples/                    小型输入模板，无历史成品
+├─ tests/                       三个原版测试文件
+└─ tools/lite.py                本包专用入口
+   tools/check_lite.py          本包范围内的测试入口
+```
+
+## 运行 0.7 小场景
+
+Python 3.10 或更新版本，在解压后的包根目录运行。下面这条场景与规划路线只使用 Python 标准库；旧几何/预览功能的额外依赖在 `requirements.txt`，模型研究的可选依赖在 `requirements-model-optional.txt`。保留声明不代表本次测试了所有可选依赖组合。
+
+```sh
+python -X utf8 tools/lite.py --version
+python -X utf8 tools/lite.py workflow
+python -X utf8 tools/lite.py skill list
+python -X utf8 tools/lite.py recipes
+python -X utf8 tools/lite.py scene-plan examples/habitat07/reading-garden.json
+python -X utf8 tools/lite.py scene-build examples/habitat07/reading-garden.json --runs-root runs/tutorial07 --run garden-001
+python -X utf8 tools/lite.py scene-verify --runs-root runs/tutorial07 --run garden-001
+```
+
+输出位置是 `runs/tutorial07/garden-001/scene.nbt`，同目录还有请求、计划、构件归属和清单。每次重做换一个新的 run 名称，不覆盖旧运行。
+
+工业输入使用 `examples/habitat07/industrial-yard.json`。规划演示使用 `python -X utf8 tools/lite.py demo --runs-root runs/tutorial06 --run plan-001`，随后用 `verify` 检查；这条路线只生成规划 JSON。
+
+坐标为 XYZ，Y 向上；高程数组为 `height_rows[z][x]`。高程指地面顶层方块的 Y，构件承托面通常在它上面一格。禁放框为半开区间。当前场景边长最多 160、总体积最多 1,000,000 格；配方不支持任意旋转、缩放或自动读取地形。具体可接受字段以输入示例和验证器为准。
+
+模型接入时，先读取 `examples/habitat07/tool-schema.json`、`model-call.json` 与当前基线。`scene-dispatch` 默认只验证；需要建造时由实际执行者显式使用 `--execute`。模型返回的 JSON 不应自行指定宿主文件路径或执行命令。
+
+NBT 含显式空气，导入会覆盖其包围范围。用目标 Minecraft 版本支持的导入工具在新的测试区域检查；本包不自动安装导入器，也不修改游戏存档。文件与几何校验通过后，碰撞、流体、照明、外观和审美仍要分别验收。
+
+## 移出本包的能力
+
+- `archive list/show/verify/export` 需要原仓库的 `archive/` 与 `downloads/`。
+- `build-case` 需要被选中案例的源码、输入、参数和依赖；`cases/` 未收入。
+- `build-study --case room06` 需要 `adapters/room06/`；它未收入。通用配方 `reading-room` 仍保留，与 Room06 专用工程不同。
+- 旧广州塔等流水线只保留依赖和架构代码，缺少案例输入时不能重跑。`agent_config.json` 的登记不等于这些文件存在。
+- `assets/` 的两份 WOFF 是报告字体；相关展示素材均未收入。
+
+`tools/lite.py` 会明确拒绝前三类缺少案例资料的命令。保留的 `tools/haf.py`、旧文档和原源码会提到完整仓库功能，使用范围以本 README 为准。
+
+若要恢复某一个具体案例，从上述固定源版本补回该案例 README、源码、输入/参数、证据与必要父 run；确实需要导出成品时再取对应 NBT 和下载 ZIP。不要只复制一个生成脚本，也不要删掉作为修订基线的原始输入。
+
+## 验证和出处
+
+运行 `python -X utf8 tools/check_lite.py`。它执行随包三份原测试中的通用场景、规划与交接检查，明确排除 3 项归档测试和 1 项旧案例桥接测试；这些检查需要本包已移出的资料。不要用整仓库测试的历史通过数代替精简包的验证结果。
+
+`VALIDATION.json` 记录此次检查。没有在目标游戏内进行的检查保持待完成。原作者和第三方来源、许可记录保留在 `ATTRIBUTION.md`、`LICENSE-NOTICE.md` 和 `upstream/PlanCraft/LICENSE`；本次整理没有改写这些授权。
+
+
+# 给其他 AI 的关键词与提示词
+
+先提供文件，再提供任务。关键词帮助选择路线，不能替代规则、代码、坐标和输入资料。
+
+## 关键词
+
+通用：Haibara’s Architect 0.7、Minecraft 建筑、证据驱动复原、参数化体素建造、结构化 JSON、地形约束、稳定构件 ID、独立随机种子、禁放区 keepouts、NBT 导出、最终回读、可重放验证。
+
+学习架构：workflow07、habitat07、workflow06、design_handoff、variation06、ha03、support/vendor、输入 → 消费者 → 输出 → 验证。
+
+原创场景：场地先行、活动组、完整功能空间、通行动线、净高、墙地顶、家具使用面、嵌灯、植物层次、受约束随机。
+
+现实复原：实景资料、尺度、构件分解、轮廓与接口、事实与推断分开、未知项、来源追溯、参数绑定、同机位对照。
+
+工业空间：厂房单跨 workshop-bay、管廊 pipe-rack、固定顶罐 fixed-roof-tank、支撑、检修通路、接口、装饰外观与生产功能分开。
+
+## 首次阅读
+
+请阅读我上传的 Haibara’s Architect 0.7 AI 学习精简包，先读 01_START_HERE.txt 或 README.md。它不包含完整建筑案例、历史 NBT 和图片，只保留通用规则、代码、依赖与输入模板。
+
+请按「输入 → 实际消费它的代码 → 输出 → 验证方式」解释项目架构，并列出：①可以直接执行的功能；②只做规划或研究的功能；③因精简而需要补文件的功能。重点理解 knowledge/workflow07.json、docs/knowledge07、hafusion/habitat07.py、workflow06.py、design_handoff.py、variation06.py，以及 support 中的 NBT 写入和回读。不能因为目录名像旧版本就判断它无用。
+
+请把这份资料作为当前对话的工作依据；不要声称已训练、永久学会、安装了 Skill 或接通 Minecraft。先说明你实际能读取哪些文件、能否执行 Python；读不到的内容明确列出来，不要假装看过。
+
+## 让 AI 开始一个建造任务
+
+请按 Architect 0.7 的流程完成这次 Minecraft 建筑任务。
+
+我的目标：【建筑或场景用途】；任务类型：【原创 / 现实复原 / 局部修改】；Minecraft 版本：【版本】；尺度与坐标：【比例、XYZ 原点、朝向】；可建范围：【长宽高或包围框】；地形/水域：【高程或资料】；必须保留：【道路、建筑、门窗、构件 ID】；风格与预算：【描述、方块数量限制】。
+
+先根据已有资料固定约束，缺失信息明确标为未知。现实复原要把证据与推断分开。先安排用途、活动组、交通和净高，再安排家具、灯和植物。保留已确认的边界、地形、构件和随机种子。
+
+优先使用已实现的 0.7 配方，并按 examples/habitat07 中的格式给出有效请求或工具调用。超出六种配方能力的部分，请具体说明需要开发的适配器，不要用改名称或编造字段假装支持。规划与 NBT 建造必须分开说明。
+
+如果你有文件与 Python 工具，按 README 在新 run 中执行计划检查、建造、最终 NBT 回读和重放，给出真实产物与检查结果。如果没有执行工具，请交付可运行的请求和明确命令，标记「未执行」，不要声称生成了 NBT。最后分别报告：规划、几何、NBT、视觉、游戏和审美的状态。
+
+## 局部返工
+
+这是已有基线：【请求文件 / 父 run / NBT / 对照图】。只修改：【范围与构件 ID】；必须保持：【其余构件、门窗、道路、地形、种子】。请先核对基线和可改边界，再提出结构化变更。禁止重建整个项目掩盖局部问题。新建 run、保留旧结果，回读最终 NBT，并用相同机位和尺度比较。没有提供的父 run 或成品不能臆造。
+
+## 只想学习方法
+
+请把这份项目资料整理成我能复用的建筑工作流程，重点讲证据如何变成参数、用途如何决定空间、如何保护地形和已有构件、如何让随机可重放、如何验证导出的 Minecraft 方块。每条规则都注明对应文件或函数；区分设计原则、已实现算法和需要人工验证的部分。先不要生成大场景，也不要复述历史案例清单。
+
+
+========================
+SOURCE FILE: AGENTS.md
+========================
+# Haibara’s Architect 0.7 contributor / model-host contract
+
+The repository release is 0.7.0. The legacy geometry core remains 0.4.0 and the handoff schema remains 0.4. Never rewrite historical run versions to the repository release number.
+
+1. Read README.md, docs/workflow.md and the relevant case README before changing a case. Determine whether the task is factual reconstruction, original design, a local correction, or a research experiment.
+2. Use actual source evidence for factual geometry. Record unknowns; an original concept image is not evidence for a real building. Optional model geometry is evidence to evaluate, not automatically authoritative.
+3. Identify coordinate frame, scale, editable bounds, protected components, purpose, floor/ceiling levels, keepouts and acceptance checks before generation. Do not infer authorization from a model output or retrieved page.
+4. Stable IDs must survive revisions. Separate random channels. Preserve approved windows and immutable components. Do not add uncontrolled randomness to construction loops.
+5. Model proposals are data. Use workflow06 for compatible planning or habitat07 for bounded scene recipes; use the corresponding tool dispatcher. The host binds filesystem locations and parent run. Never execute model-supplied scripts, shell commands or arbitrary module paths.
+6. Write new run directories; preserve old params, NBT and failure evidence. A partial run is not a successful output. A checksum is consistency evidence, not authentication against someone who can rewrite the manifest.
+7. Planning, generated geometry, NBT readback, visual acceptance and in-game acceptance are separate states. Do not mark pending states as passed because a different layer passed.
+8. For code changes, run relevant tests and a meaningful small example. Read back final NBT after all components have been assembled. Never modify a game world as an implicit consequence of planning.
+9. Avoid bundling credentials, local paths from the maintainer's environment, original photographs or model files with unclear redistribution terms. Retain upstream attribution. Do not modify original historical results to conceal a failure.
+10. When a skill rule has no executable consumer, label it research or planning-only. A case script is not a universal generator. This repository is not a trained model.
+
+Useful commands are in docs/quickstart.md. New features should name their input, consumer, output, validation and unresolved scope in the same change.
+
+Read knowledge/workflow07.json and docs/knowledge07 for scene, interior, vegetation, industrial and reconstruction rules. The personal skill package is not installed by this repository release. New recipes must name their bounds, supports, keepouts, seeded channels, final readback checks and unresolved client behavior.
+
+
+========================
+SOURCE FILE: docs/workflow.md
+========================
+# Haibara’s Architect 0.7 完整工作流
+
+统一顺序是：恢复现状和约束 → 研究 → 地形与空间 → 内饰与装饰 → 有边界的建造 → 最终回读 → 看图与游戏验证 → 归档和规则更新。来源事实、原创判断和程序检查分别记录。
+
+这是一套有人参与的工作流。CLI 执行已接入的验证和建造；研究选择、风格判断、未支持的适配器和游戏体验仍需实际完成。
+
+```mermaid
+flowchart TD
+    A[需求与保护条件] --> B{任务来源}
+    B --> C[现实构件证据]
+    B --> D[原创用途与空间]
+    C --> E[地形 道路 建筑 内饰]
+    D --> E
+    E --> F[配方 参数 随机通道]
+    F --> G{已有消费者}
+    G -->|有| H[显式建造与最终回读]
+    G -->|无| I[小样与适配开发]
+    I --> F
+    H --> J[视觉与游戏检查]
+    J --> K{满足要求}
+    K -->|否| F
+    K -->|是| L[案例归档与规则回归]
+```
+
+## 十二步交付合同
+
+| 步骤 | 环节 | 做什么 | 留下什么 | 下一步条件 |
+|---|---|---|---|---|
+| 1 | 需求与约束 | 确认真实复原/原创/返工；固定对象、尺度、坐标、可改范围 | brief + fixed constraints | 人工确认用户已有意图，不重复索取授权 |
+| 2 | 来源与案例归档 | 核对报告、原文件、代码、图片和历史反馈 | source ledger + hashes | 保留缺件、来源冲突和未关闭负例 |
+| 3 | 构件研究 | 分解轮廓、内部层、空气层、接口、材质与用途 | component evidence | 没有资料的部位标推断 |
+| 4 | 地形与场景 | 保护水系山体，组织道路、公共节点与地块 | terrain + keepouts + access | 先保护再选址；城市概念不冒充实测 |
+| 5 | 功能与内饰 | 主用途、活动组、公私、后勤、墙地顶、净高、照明 | spatial handoff | 活动和接近面优先于填充数量 |
+| 6 | 配方与随机 | 选受支持配方，固定ID、种子与随机通道 | typed request + candidate choices | 已认可门窗、主家具与地形锁定 |
+| 7 | 计划校验 | 验证坐标、预算、承托、完整叶冠、碰撞与禁放区 | scene-plan / validate | 拒绝非法请求，不暗改尺寸解决 |
+| 8 | 显式建造 | 在新run运行受控适配器 | NBT + owners + plan | scene-build/build-study/build-case各自范围明确 |
+| 9 | 最终回读 | 从最终NBT核对方块、实体与接口；重放确定性结果 | readback + manifest | 不能用导出前对象替代最终检查 |
+| 10 | 视觉与游戏 | 四向、正交俯视、眼高/细节、昼夜与目标客户端 | separate review records | 文件/几何pass不自动升级视觉/游戏/审美 |
+| 11 | 返工与回归 | 把失败部位连接到新检查；保留旧反例与新输出 | failure → check → revision | 同机位、同尺度，不换案例掩盖问题 |
+| 12 | 公开归档与技能化 | 整理规则、例子、消费入口、图片、下载和适用边界 | catalog + guide + reusable rules | 先验证再推广；个人skill安装另记录 |
+
+## 三条可执行路线
+
+| 路线 | 输入 → 消费者 → 输出 | 验证边界 |
+|---|---|---|
+| 0.7 组合小场景 | 明确高程网格和模块 → `scene-plan/build/verify` → NBT 与构件归属 | 固定尺寸配方、无旋转/缩放/自动平地；检查最终方块与元数据 |
+| 专用案例 | 案例参数 → `build-case` 或 `build-study --case room06` → 对应工程结果 | 只支持已登记的适配器；不能更换名称生成任意建筑 |
+| 0.6 规划修订 | handoff 0.4 + variation → `plan/dispatch/verify` → 规划 JSON | 不产出 NBT；完整协议见 [兼容流程](workflow06.md) |
+
+## 把场景、内饰和植物一起设计
+
+先把地面高程、水域、道路和固定建筑写入场地约束。房间先写用途、活动组和服务动线，再安排墙地顶、家具、门窗和灯；植物与家具同时设计，预留盆口、叶片体积、养护位置及通路。不能最后随机塞满空格。
+
+随机分别控制建筑用途/变体、材质、维护状态、植物与允许的细节。种子不应改变已确认的道路、门窗、家具或灯位。0.7 当前只实现配方列出的随机项；0.5 二维布局实验不等于已接入体素聚落生成。
+
+工业设施先区分厂房、管廊、罐体、铁路和电力设施，再描述物流/检修/管线接口。本版管廊仅提供端口记录，机器是装饰，固定顶罐不模拟液体；不能把视觉接近写成真实生产线连通。
+
+## 每次完成时要报告
+
+1. 实际采用的来源、规则与执行入口；未采用的证据及原因。
+2. 相对基线改了哪些稳定 ID；随机允许变化的范围。
+3. 新 run、最终 NBT、图片和逐层验收状态。
+4. 用户否定、程序失败与未闭合问题；下一轮怎样验证修复。
+
+机器可读规则见 [workflow07.json](../knowledge/workflow07.json)，配方和命令见 [快速开始](quickstart.md)。
+
+
+========================
+SOURCE FILE: docs/skills07.md
+========================
+# 0.7 可复用规则与 Skill 接续
+
+六个领域已写入 `knowledge/workflow07.json`，可用 `workflow --domain ID` 或 `skill show --name ID` 读取。每条包含输入、规则、执行消费者、案例、验收和未实现项。
+
+| ID | 规则范围 | 阅读 |
+|---|---|---|
+| reconstruction | 现实图片/模型、构件证据、尺度与不确定性 | [建筑研究](knowledge07/reconstruction.md) |
+| scene | 地形、街道、院界、聚落、功能与变化 | [场景](knowledge07/scene.md) |
+| interior | 完整墙地顶、活动组、家具、门床、嵌灯 | [内饰](knowledge07/interior.md) |
+| vegetation | 树、盆器、植物层次、承托、水域和通路 | [植被](knowledge07/vegetation.md) |
+| industrial | 厂房、罐体、管廊、铁路、电力和接口 | [工业](knowledge07/industrial.md) |
+| orchestrator | 需求、研究、建造、验收、返工和归档 | [编排](knowledge07/orchestrator.md) |
+
+这些规则已可在仓库内使用。已有个人技能 `gafacraft-architect`、`gafacraft-ha-research`、`gafacraft-concept-design` 与外部资料包技能各有自己的版本；本次并未改写它们。
+
+个人 Skill 安装/同步未完成：本环境无法写入其管理目录，备用 Git 同步亦无法连接。不要把 `skill list` 的仓库输出当作个人技能安装结果。规则是否可执行，以列出的 CLI 消费者为准；“规则已归纳”与“通用生成能力已完成”分别记录。
+
+下一次可写入技能管理仓库时，应把这些来源与回归用例接入对应技能，运行前向测试，再提交同步；不复制旧版“当前主线 0.4”的背景描述作为新版本结论。
+
+
+========================
+SOURCE FILE: knowledge/workflow07.json
+========================
+{
+  "schema_version": "0.7",
+  "release": "Haibara’s Architect 0.7.0",
+  "date": "2026-11-02",
+  "training": "case-informed rules, reusable recipes and regression checks; no model weight training",
+  "skill_installation": {
+    "repository_rules": "available through CLI",
+    "personal_skills": "not_installed_by_this_release"
+  },
+  "phases": [
+    {
+      "step": 1,
+      "name": "需求与约束",
+      "action": "确认真实复原/原创/返工；固定对象、尺度、坐标、可改范围",
+      "output": "brief + fixed constraints",
+      "gate": "人工确认用户已有意图，不重复索取授权"
+    },
+    {
+      "step": 2,
+      "name": "来源与案例归档",
+      "action": "核对报告、原文件、代码、图片和历史反馈",
+      "output": "source ledger + hashes",
+      "gate": "保留缺件、来源冲突和未关闭负例"
+    },
+    {
+      "step": 3,
+      "name": "构件研究",
+      "action": "分解轮廓、内部层、空气层、接口、材质与用途",
+      "output": "component evidence",
+      "gate": "没有资料的部位标推断"
+    },
+    {
+      "step": 4,
+      "name": "地形与场景",
+      "action": "保护水系山体，组织道路、公共节点与地块",
+      "output": "terrain + keepouts + access",
+      "gate": "先保护再选址；城市概念不冒充实测"
+    },
+    {
+      "step": 5,
+      "name": "功能与内饰",
+      "action": "主用途、活动组、公私、后勤、墙地顶、净高、照明",
+      "output": "spatial handoff",
+      "gate": "活动和接近面优先于填充数量"
+    },
+    {
+      "step": 6,
+      "name": "配方与随机",
+      "action": "选受支持配方，固定ID、种子与随机通道",
+      "output": "typed request + candidate choices",
+      "gate": "已认可门窗、主家具与地形锁定"
+    },
+    {
+      "step": 7,
+      "name": "计划校验",
+      "action": "验证坐标、预算、承托、完整叶冠、碰撞与禁放区",
+      "output": "scene-plan / validate",
+      "gate": "拒绝非法请求，不暗改尺寸解决"
+    },
+    {
+      "step": 8,
+      "name": "显式建造",
+      "action": "在新run运行受控适配器",
+      "output": "NBT + owners + plan",
+      "gate": "scene-build/build-study/build-case各自范围明确"
+    },
+    {
+      "step": 9,
+      "name": "最终回读",
+      "action": "从最终NBT核对方块、实体与接口；重放确定性结果",
+      "output": "readback + manifest",
+      "gate": "不能用导出前对象替代最终检查"
+    },
+    {
+      "step": 10,
+      "name": "视觉与游戏",
+      "action": "四向、正交俯视、眼高/细节、昼夜与目标客户端",
+      "output": "separate review records",
+      "gate": "文件/几何pass不自动升级视觉/游戏/审美"
+    },
+    {
+      "step": 11,
+      "name": "返工与回归",
+      "action": "把失败部位连接到新检查；保留旧反例与新输出",
+      "output": "failure → check → revision",
+      "gate": "同机位、同尺度，不换案例掩盖问题"
+    },
+    {
+      "step": 12,
+      "name": "公开归档与技能化",
+      "action": "整理规则、例子、消费入口、图片、下载和适用边界",
+      "output": "catalog + guide + reusable rules",
+      "gate": "先验证再推广；个人skill安装另记录"
+    }
+  ],
+  "domains": [
+    {
+      "id": "reconstruction",
+      "title": "现实建筑与特色建筑",
+      "scope": "新建筑复原、特色建筑研究、形体与立面返工",
+      "triggers": [
+        "按照片做建筑",
+        "模型和图片融合",
+        "特色建筑研究"
+      ],
+      "inputs": [
+        "建筑身份、年代与范围",
+        "逐构件图片/模型证据",
+        "尺度和坐标、固定构件"
+      ],
+      "rules": [
+        "按构件拆轮廓、空气层、外壳、内部层与接口；证据与推断分列。",
+        "图片和模型分别确认单位、方向、缺件；以构件取舍，不能整体平均融合。",
+        "四向同框45度与垂直正交俯视绑定最终NBT哈希。",
+        "新增案例必须有参数消费者；现有单案例网格代码不是通用高保真引擎。"
+      ],
+      "consumers": [
+        "tools/haf.py build-case",
+        "tools/agent.py",
+        "hafusion/review.py"
+      ],
+      "examples": [
+        "canton",
+        "pazhou",
+        "guangzhou_customs",
+        "guangzhou_south"
+      ],
+      "checks": [
+        "主体宽深/收分/悬挑比例",
+        "完整承托、门洞地坪、两格净空、屋面拼接",
+        "灯光保持与伪内饰范围",
+        "最终NBT回读与分项反馈"
+      ],
+      "not_implemented": [
+        "自动相机恢复",
+        "任意模型自动融合",
+        "通用建筑自动生成"
+      ],
+      "reference": "docs/knowledge07/reconstruction.md"
+    },
+    {
+      "id": "scene",
+      "title": "场景、街区与地形",
+      "scope": "乡村、骑楼、日式/大正街区、滨水城市和铁路周边场景",
+      "triggers": [
+        "规划一片街区",
+        "顺应地形",
+        "不要填海",
+        "把不同建筑串起来"
+      ],
+      "inputs": [
+        "原地形或明确标注的自建高度场",
+        "水系、山脊、岸线、铁路和固定地标",
+        "功能节点、道路骨架与入户关系"
+      ],
+      "rules": [
+        "先保护地形、水系和既有对象，再组织道路与地块。",
+        "主路、支路、入口有实际连接；技术可达不代替完整路幅与眼高辨识。",
+        "以用途、形体、朝向、分段标高和院界产生变化；不能只抖动矩形网格。",
+        "公共建筑配置到达、停留、坐席与照明；村镇屋脚、店前、后勤分别处理铺地。",
+        "广州塔和松山湖固定；海湾不填、西河保留、铁路边坡与隧道约束优先，未接入地形测量的城市图保持概念状态。"
+      ],
+      "consumers": [
+        "hafusion/habitat07.py",
+        "tools/haf.py scene-plan",
+        "tools/haf.py scene-build"
+      ],
+      "examples": [
+        "urban_village20",
+        "rural13",
+        "tiangengli18",
+        "corner01",
+        "taisho13"
+      ],
+      "checks": [
+        "原始与最终地形差分",
+        "水系保护、净空与模块重叠",
+        "完整宽度、桥头和住宅入口",
+        "公共与私宅边界、林冠与河岸"
+      ],
+      "not_implemented": [
+        "自动从存档提取真实地形",
+        "全城自动路网和任意建筑排布",
+        "城市规划HTML直接生成NBT"
+      ],
+      "reference": "docs/knowledge07/scene.md"
+    },
+    {
+      "id": "interior",
+      "title": "完整内饰、家具与生活组景",
+      "scope": "空壳填充、功能室内、家具精细化、门框修复、软装与照明",
+      "triggers": [
+        "内饰太空",
+        "家具像占位符",
+        "加沙发床组",
+        "房间太硬"
+      ],
+      "inputs": [
+        "完整墙地顶与净高",
+        "主用途、活动顺序、容量与公私分区",
+        "门窗、楼梯、工作面和固定家具"
+      ],
+      "rules": [
+        "先解释每个区域的用途，留白必须有理由；不以物件数量或填充率验收。",
+        "家具拆主体、承托、靠背/扶手、框边、台面与使用侧，再组合成床头、厨房、吧台、阅读等活动组。",
+        "现代两层楼板/天花，光源嵌入；中世纪一层构造和有承托的灯笼分别处理。",
+        "1–9层功能房间、走道、楼梯和公共区全部有照明；不随机熄灭半数房间。",
+        "植物、帘、地毯和局部灯与家具同步设计；固定门窗和主要家具不参与装饰散点随机。",
+        "门扇、框、门楣、上下半扇、铰链、床头脚和方块实体必须在最终NBT检查。"
+      ],
+      "consumers": [
+        "adapters/room06/src/build_room.py",
+        "adapters/room06/src/audit_room.py",
+        "tools/haf.py build-study --case room06",
+        "hafusion/habitat07.py:reading-room"
+      ],
+      "examples": [
+        "interior04",
+        "interior-detail05",
+        "room06",
+        "corner01",
+        "civic_center"
+      ],
+      "checks": [
+        "不看招牌仍辨认主用途",
+        "接近点与隐私",
+        "薄厚与尺度、可见支撑",
+        "保持顶棚的眼高视图",
+        "真实睡眠/储物/门与视觉分别待验"
+      ],
+      "not_implemented": [
+        "任意户型自动高质量装修",
+        "教程级材质精细度自动评分",
+        "装饰椅子原版坐下动作"
+      ],
+      "reference": "docs/knowledge07/interior.md"
+    },
+    {
+      "id": "vegetation",
+      "title": "树木、植物、园林与装饰",
+      "scope": "林地、林缘、树冠层次、室内盆器、花箱、庭院与生活小物",
+      "triggers": [
+        "随机树木",
+        "花盆组景",
+        "植被太少",
+        "场景太硬",
+        "装饰变化"
+      ],
+      "inputs": [
+        "候选位置、用途和环境",
+        "完整树冠/叶冠包围范围",
+        "根部或盆底承托、通路和窗景禁放区",
+        "独立seed、稳定group_id与component_id"
+      ],
+      "rules": [
+        "按林地—林缘—聚落形成疏密和层次，不在整片地面等距撒树。",
+        "容器、株形、支撑和背景分别设计；主景、高低呼应与留白同时存在。",
+        "先冻结地形、功能、门窗、灯与主家具，再在合法候选内变化种类、树冠、朝向和相对高度。",
+        "每个构件和随机通道独立寻址；换一组或新增一组不重抽其他已认可对象。",
+        "按完整叶冠与支撑检验；没有合法位置则拒绝/跳过并说明，不挤窄通道。",
+        "草、藤和旧化按环境与维护状态组织；不要每格独立抽材质。"
+      ],
+      "consumers": [
+        "hafusion/habitat07.py:tree",
+        "hafusion/habitat07.py:planter",
+        "adapters/room06/src/build_room.py:plant-0.1",
+        "hafusion/variation06.py"
+      ],
+      "examples": [
+        "interior-detail05",
+        "room06",
+        "decoration03",
+        "tiangengli18"
+      ],
+      "checks": [
+        "相同构件ID两seed对照",
+        "整体树冠与禁放区冲突",
+        "根部/盆底支撑",
+        "叶片persistent及目标版本状态",
+        "同机位柔和感与林地覆盖评审"
+      ],
+      "not_implemented": [
+        "自然生态/植物养护模拟",
+        "任意原生地形自动选址",
+        "植物研究SVG自动变成原有家具NBT"
+      ],
+      "reference": "docs/knowledge07/vegetation.md"
+    },
+    {
+      "id": "industrial",
+      "title": "工业设施与铁路场景",
+      "scope": "厂房、储罐、筒仓、高炉、公辅、管廊、动车所和联络线",
+      "triggers": [
+        "工业建筑",
+        "厂区布局",
+        "铁路大院",
+        "列车所",
+        "东南联络线"
+      ],
+      "inputs": [
+        "生产类型与运行/停产/再利用状态",
+        "设备身份和物料流向",
+        "接口标高、截面、支撑和净空",
+        "Create/原版版本与实际功能边界"
+      ],
+      "rules": [
+        "厂房、设备、连接系统分层；按行业选择公辅，不给每家厂复制同一清单。",
+        "固定顶罐、外浮顶罐、球罐、筒仓与煤气柜分开；外形相似不能交换功能。",
+        "高炉保留主炉、框架、配套炉与上料斜线；不能压成一座实心锈塔。",
+        "管廊、输送廊、铁路各自记录起终点、连接高度与通行净空，不能悬空或穿过封墙。",
+        "场景和轨道几何、Create连接、实际行车分别验收；装饰轨道不能写成可运营线路。",
+        "本版本厂房/管廊/固定顶罐为新原创类型试样；不冒充既有Guanggang/Factory/Depot/Substation工程的全部重建。"
+      ],
+      "consumers": [
+        "hafusion/habitat07.py:workshop-bay",
+        "hafusion/habitat07.py:pipe-rack",
+        "hafusion/habitat07.py:fixed-roof-tank",
+        "tools/haf.py archive show --case guangzhou-east"
+      ],
+      "examples": [
+        "industrial-atlas",
+        "guangzhou-east",
+        "southeast-link"
+      ],
+      "checks": [
+        "设备轮廓与行业一致",
+        "柱网、采光、装卸门与硬地",
+        "接口连续、承托、跨路高度",
+        "铁路纵坡/曲线/模组连接与游戏验证"
+      ],
+      "not_implemented": [
+        "真实工程设计和安全规范认证",
+        "完整生产系统或列车调度模拟",
+        "全部外部工业工程生成器的自动恢复"
+      ],
+      "reference": "docs/knowledge07/industrial.md"
+    },
+    {
+      "id": "orchestrator",
+      "title": "Haibara’s Architect 完整编排",
+      "scope": "从需求到研究、建造、验收、归档与规则升级",
+      "triggers": [
+        "完整流程",
+        "接入模型",
+        "继续项目",
+        "总结学习成skill"
+      ],
+      "inputs": [
+        "需求与授权范围",
+        "事实/原创/局部返工路线",
+        "源案例与当前验收状态"
+      ],
+      "rules": [
+        "先归档证据，再抽象规则，最后接入具体消费者和回归例；不因写了规则就宣布生成器已实现。",
+        "模型只提交结构化数据；路径、可运行适配器和权限由宿主决定。",
+        "run不可覆盖；失败保留，修订新建；哈希只证明内部一致，不证明源身份或审美质量。",
+        "案例学习、构件配方、确定性规则与回归测试不是神经网络权重训练。",
+        "使用前读取CLI能力表，研究、规划、已生成、实机、用户认可分别记录。"
+      ],
+      "consumers": [
+        "tools/haf.py workflow",
+        "tools/haf.py skill",
+        "tools/haf.py archive",
+        "hafusion/workflow06.py",
+        "hafusion/habitat07.py"
+      ],
+      "examples": [
+        "reading-garden",
+        "industrial-yard",
+        "room06"
+      ],
+      "checks": [
+        "输入、消费者、输出、验证、未完成范围五项齐全",
+        "固定ID与独立随机通道",
+        "不执行模型脚本或任意模块路径",
+        "资料来源与发布许可保留"
+      ],
+      "not_implemented": [
+        "无人值守研究到游戏的完整闭环",
+        "模型权重训练",
+        "个人skill自动安装"
+      ],
+      "reference": "docs/knowledge07/orchestrator.md"
+    }
+  ]
+}
+
+
+========================
+SOURCE FILE: docs/capabilities.md
+========================
+# 0.7 当前能力补充
+
+当前新增能力以 [配方与 CLI](quickstart.md)、[六领域规则](skills07.md) 和 [完整流程](workflow.md) 为准。新增六配方与 Room06，不把 56 个归档条目计为 56 个通用生成器。以下保留 0.6 时点的能力说明。
+
+
+# 能力与状态
+
+| 能力 | 当前状态 | 实际消费者与边界 |
+|---|---|---|
+| 现实建筑资料研究 | 工作流已整理 | 人/模型阅读证据并形成构件判断；没有通用自动分割或相机恢复 |
+| 可选三维模型归一化 | 历史工具 | `ha03/architect/`；原始模型读取有可选依赖，不在新0.6验证范围 |
+| 证据冲突和参数变更检查 | 可执行 | `hafusion/evidence.py`；不能替代证据本身的真实性判断 |
+| 建筑空间交接 | 可执行规划 | `design_handoff.py`；单位、用途、楼层、模块、通道与照明任务 |
+| 确定性随机选择 | 0.6 可执行规划 | `variation06.py`；独立通道、稳定ID、冻结、边界/keepout；未自动消费为全部几何 |
+| 不覆盖运行记录/父链校验 | 0.6 可执行 | `workflow06.py`；一致性检测，不是来源签名 |
+| 模型提案/工具调用 | 0.6 可执行 | 受限分发器；宿主自己接模型、控制预算与重试 |
+| 建筑 NBT 生成 | 11 个专用入口 | 注册案例；新建筑须增加适配器，不能从任意图片直接构建 |
+| 窗、家具、灯、古典细部 | 共享函数 + 案例实现 | 支持有限方块与明确构造；不等于完整室内生成器 |
+| 12 用途/6 园林/18 研究模块 | 设计目录 | 数量不等于可执行生成器数量 |
+| 随机开窗/材质研究 | 实验规划器 | `experiments/concept/`；见固定窗口等已知缺陷 |
+| 最终 NBT 回读 | 可执行 | 文件读回与采样契约；未声明的样本不自动通过 |
+| 离线视图/光场 | 历史专用工具 | 渲染环境可能不同；元数据不等于已生成图像 |
+| 碰撞、导航、真实照明 | 待游戏验证 | 不把离线几何或材质色彩解释为游戏物理效果 |
+| 铁路三角结构/坡地城市规划 | 概念与专题研究 | 尚无本仓库通用地形—路网—铁路—建筑联合求解器 |
+| 通用自动 Agent | 未完成 | 有可接入组件，缺端到端建造、视觉评价和重试闭环 |
+
+版本也分层：仓库发行 `0.6.0`，新工作流 `0.6.0`，旧几何内核 `0.4.0`，空间交接 schema `0.4`。原建筑 manifest 使用生成当时的版本，不追溯替换。
+
+
+========================
+SOURCE FILE: docs/model-integration.md
+========================
+# Haibara’s Architect 0.7：模型接入
+
+模型负责提出结构化建议，宿主负责基线、目录、执行开关和结果回传。无需先接某家 SDK，即可用以下离线工具调用演练。
+
+```sh
+python -X utf8 tools/haf.py scene-dispatch examples/habitat07/model-call.json --base-request examples/habitat07/reading-garden.json --runs-root runs/model07 --run added-001
+python -X utf8 tools/haf.py scene-dispatch examples/habitat07/model-call.json --base-request examples/habitat07/reading-garden.json --runs-root runs/model07 --run added-001 --execute
+python -X utf8 tools/haf.py scene-verify --runs-root runs/model07 --run added-001
+```
+
+第一条只返回候选计划；第二条由宿主明确执行建造。模型工具名是 `ha_scene_add_modules`，唯一参数是新增模块列表。宿主提供经批准的基线，模型不能改 seed、高程、水域、禁放区或既有模块，也不能指定脚本和路径。重复 ID、未知配方、越界、碰撞、悬空和被阻塞的使用点会被拒绝。
+
+| 宿主步骤 | 内容 |
+|---|---|
+| 上下文 | 读取 `knowledge/workflow07.json`、相关案例与 `recipes`，提供允许范围和现有模块 |
+| 工具定义 | 使用 [tool-schema.json](../examples/habitat07/tool-schema.json)；按所用模型平台的函数工具格式包裹 |
+| 输出解析 | 解析为 JSON 对象，拒绝脚本/命令；仅交给 `dispatch_scene` |
+| 预检 | `dispatch_scene(call, base_request, runs_root, run_id, execute=False)` |
+| 执行 | 在用户已授权的范围内由宿主设置 `execute=True`；每次新 run |
+| 反馈 | 把验证错误或实际 manifest 回传模型；视觉/游戏结果由实际执行者填写 |
+
+这提供了模型中立执行端，未附网络模型 SDK、密钥管理、预算、自动重试或无人值守闭环。现有 0.6 的冻结模块修订/父链方案继续可用，协议如下。
+
+---
+# Haibara’s Architect 0.6：把模型接到可检查的设计流程
+
+本层把模型当成“提出结构化修改的协作者”。模型输出 JSON，由宿主选择父 run 和工作目录，Python 验证规则，最后保存新的规划版本。你可以先用仓库附带的 JSON 完整演练，不需要密钥、网络连接或某个最新 SDK。
+
+它已经具备工具调用的数据边界和执行入口；联网模型调用、鉴权、预算、自动重试、视觉评价及自动建造闭环仍由宿主实现。不要把离线提案导入演示描述为已经完成的自主建筑 Agent。
+
+## 无模型也能运行的接入演练
+
+在仓库根目录执行：
+
+```sh
+python -X utf8 tools/haf.py demo --runs-root runs/student-model --run demo-001
+python -X utf8 tools/haf.py dispatch examples/workflow06/model-call.json --runs-root runs/student-model --parent demo-001
+python -X utf8 tools/haf.py verify --runs-root runs/student-model --run model-001
+```
+
+`model-call.json` 是一次模拟模型工具调用：提出新的完整模块列表，将阅读桌移动到另一个有效范围，保留已冻结书架；新 run ID 为 `model-001`。`dispatch` 返回规划清单，最后一条验证新 run 及父 run。它不会调用语言模型或生成建筑。
+
+如果重复练习，换一个新的 `--runs-root`。示例提案的 hash 对应原始演示请求；修改请求后必须从新父 run 的 manifest 读取 `request_sha256`，不能继续使用旧 hash。
+
+## 模型应该收到哪些资料
+
+提供宿主已经核对的父 run `request.json`、`manifest.json`、`handoff_plan.json`，以及 `examples/workflow06/tool-schema.json`。如本任务涉及参考图或未解决的判断，还应补充这些证据和不确定性；仅有 JSON 并不意味着模型已经看过建筑。
+
+可使用以下任务说明作为起点：
+
+> 根据给定父 run 提出室内模块调整。只替换 proposed_modules 的完整列表，保留所有 frozen_module_ids 对应模块的全部字段。楼层、房间、授权范围、通行禁入区和随机规则以父请求为准。先通过 haf_validate_proposal 检查；若有错误，依据错误修正提案。仅输出符合工具 schema 的 JSON，不提供 shell 命令，不声称已生成几何或通过游戏验收。
+
+这个说明帮助模型理解任务；保护范围和冻结检查由代码落实，不靠模型自觉。
+
+## 提案合同
+
+提案只允许三个顶层字段：
+
+| 字段 | 要求 |
+| --- | --- |
+| `schema_version` | 固定为 `"0.6-model-proposal"` |
+| `source_request_sha256` | 与宿主绑定父 run 的请求摘要一致 |
+| `proposed_modules` | 完整替换列表，保留全部冻结模块；每个 component ID 唯一 |
+
+提案不能携带新的 `handoff`、`authorized_scope`、`variation`、`frozen_module_ids` 或 `command` 顶层字段。模块本身仍按原 0.4 消费者检查所属房间、边界、锁定组件、通行禁入区和模块重叠。原合同可能保留额外模块描述字段；保留文本不表示执行其中内容。
+
+这里的“完整列表”很重要：提交一张新桌子并不会自动保留旧书架。如果书架被冻结，漏交会失败；如果未冻结，漏交意味着它不在新版本的模块列表中。因此模型必须明确区分“替换全部列表”和“局部补丁”。
+
+## 宿主暴露的三个工具
+
+`tool-schema.json` 使用中立的 `name` / `description` / `input_schema` 结构，输入 schema 使用 JSON Schema 2020-12。接入具体服务时由宿主映射成该服务的工具注册格式；文件本身不宣称兼容任意供应商 SDK。
+
+| 工具 | 模型可提供的参数 | 行为 |
+| --- | --- | --- |
+| `haf_verify_parent` | 空对象 `{}` | 验证宿主绑定的父 run |
+| `haf_validate_proposal` | `proposal` | 检查候选请求，不写文件 |
+| `haf_import_proposal` | `run_id`、`proposal` | 检查后创建新的规划 run |
+
+工具调用外层必须是 `{"name": "工具名", "arguments": {...}}`。`runs_root` 和 `parent_id` 不属于模型参数，宿主必须在函数调用或 CLI 参数中绑定。未知工具和多余参数会失败；build-case、shell、任意 Python 表达式没有暴露给模型。
+
+## 最小 Python 宿主示例
+
+为此练习单独建立一个父 run，然后把以下代码保存到仓库根目录的 `host_demo.py` 并运行。它只读取附带的模拟调用，不访问模型服务。
+
+```sh
+python -X utf8 tools/haf.py demo --runs-root runs/student-model-host --run demo-001
+```
+
+```python
+import json
+from pathlib import Path
+
+from hafusion.workflow06 import dispatch_call, load_json
+
+repo = Path(__file__).resolve().parent
+# 这两项由宿主选择，不从模型返回的 JSON 读取。
+trusted_runs_root = repo / "runs/student-model-host"
+trusted_parent_id = "demo-001"
+
+call = load_json(repo / "examples/workflow06/model-call.json")
+result = dispatch_call(call, trusted_runs_root, trusted_parent_id)
+print(json.dumps(result, ensure_ascii=False, indent=2))
+```
+
+```sh
+python -X utf8 host_demo.py
+```
+
+连接真实模型时，用解析后的模型工具调用替换 `call` 的来源即可。不要把模型输出拼进命令行、传给 `eval`，或允许它自定宿主目录。模型返回的未知字段或无效坐标应作为可解释的校验错误返回给模型；重试次数和新 run ID 分配由宿主控制。
+
+最小演示不包含网络重试、凭据管理或自动批准。若希望一次模型调用只评估而不落盘，宿主只暴露 `haf_validate_proposal`；导入是另一个明确操作。
+
+## 成功、失败和历史
+
+- 结构或范围错误、重复 ID、锁定模块变化、过期 hash：失败，不生成新的成功 run。
+- 合法修订：保存新的请求和提案，父 run 保持不变。
+- 同名 run：失败，要求新的 ID。
+- 完整性验证：重算输入、计划和父链关系；拒绝清单之外的文件、循环父引用和缺失父 run。
+- 模型输出被接受：仅代表规划合同通过。几何、视觉和游戏状态仍待完成。
+
+SHA-256 可发现文件与清单不一致，不能证明内容是谁写的，也不能证明根请求得到过用户授权。宿主应保护可信父 run 及其外部审批记录。本层拒绝危险路径和未注册工具，但不替代操作系统隔离、网络服务的访问控制或对外部资料的审查。
+
+## 如何连接真正的建造器
+
+现有 `tools/agent.py` 和 `agent_config.json` 继续运行已注册的 0.4 案例适配器。新 CLI 的 `build-case` 提供显式桥接，但不接收模型提案，也不会把任意模块列表转换成 NBT。
+
+要补成更完整的 Agent，下一步应实现有明确合同的“规划到几何”适配器：规定哪些模块和 choice 可消费、如何记录输出构件 ID、如何回读边界与占位、哪些视觉和游戏证据才能升级状态。先用一个小案例验证这些环节，再扩大风格和建筑类型。
+
+
+========================
+SOURCE FILE: prompts/architect.md
+========================
+# 0.7 场景补充
+
+0.7 场景工具只允许向宿主固定的基线添加模块。先读六领域规则，分清配方能执行的内容与需要新适配器的设计。保留高程、水域、路径、用途、既有 ID、门窗家具灯位。植物和家具按活动组共同设计，工业机器的装饰外观不能代表生产功能。模型只输出 `ha_scene_add_modules` 的 JSON 参数；宿主决定是否建造。以下 0.6 协议只用于旧规划修订入口。
+
+
+# Haibara’s Architect 0.6 模型角色模板
+
+把以下约定放入模型宿主的系统/开发者提示；同时提供经过人工核对的当前请求、父 run 计划和工具 schema。仅把这段文字发给聊天模型，不会自动安装工具或接通本地目录。
+
+你是建筑研究与设计助手。先判断任务是现实复原、原创设计还是局部修订。现实复原的结论必须关联资料与构件；原创概念不得冒充已建建筑的证据。无资料时保留未知项。
+
+用户已批准的用途、边界、地形、水岸、冻结构件和通道是约束。不要为容纳方案偷偷扩大边界、填海或移动锁定建筑。给出候选决策时说明理由、影响的构件和待验证项。
+
+模型只能通过宿主提供的工具提出结构化模块列表，不能执行代码、修改文件路径、选择其他父版本或自行导入游戏世界。使用完整的 proposed_modules，保留未修改模块的稳定 ID；source_request_sha256 必须来自宿主当前父 run。
+
+当工具返回失败时，依据错误改提案；不能把拒绝改写成成功。规划通过仅表示声明的空间规则通过；只有适配器建造、最终 NBT 回读、实际看图和游戏内检验完成后，才能分别改变对应状态。
+
+每次回答说明：这次改了哪里、为何要改、实际检查了什么、哪些仍待完成。不要说“已训练”，除非本次确有模型权重训练与验证记录。
+
+
+========================
+SOURCE FILE: docs/knowledge07/industrial.md
+========================
+# 工业设施与铁路场景
+
+适用：厂房、储罐、筒仓、高炉、公辅、管廊、动车所和联络线。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 生产类型与运行/停产/再利用状态
+- 设备身份和物料流向
+- 接口标高、截面、支撑和净空
+- Create/原版版本与实际功能边界
+
+## 执行规则
+
+1. 厂房、设备、连接系统分层；按行业选择公辅，不给每家厂复制同一清单。
+2. 固定顶罐、外浮顶罐、球罐、筒仓与煤气柜分开；外形相似不能交换功能。
+3. 高炉保留主炉、框架、配套炉与上料斜线；不能压成一座实心锈塔。
+4. 管廊、输送廊、铁路各自记录起终点、连接高度与通行净空，不能悬空或穿过封墙。
+5. 场景和轨道几何、Create连接、实际行车分别验收；装饰轨道不能写成可运营线路。
+6. 本版本厂房/管廊/固定顶罐为新原创类型试样；不冒充既有Guanggang/Factory/Depot/Substation工程的全部重建。
+
+## 消费入口
+
+- `hafusion/habitat07.py:workshop-bay`
+- `hafusion/habitat07.py:pipe-rack`
+- `hafusion/habitat07.py:fixed-roof-tank`
+- `tools/haf.py archive show --case guangzhou-east`
+
+## 案例与验收
+
+案例：`industrial-atlas`、`guangzhou-east`、`southeast-link`。
+
+- 设备轮廓与行业一致
+- 柱网、采光、装卸门与硬地
+- 接口连续、承托、跨路高度
+- 铁路纵坡/曲线/模组连接与游戏验证
+
+## 当前边界
+
+- 未实现：真实工程设计和安全规范认证
+- 未实现：完整生产系统或列车调度模拟
+- 未实现：全部外部工业工程生成器的自动恢复
+
+通过 `python -X utf8 tools/haf.py skill show --name industrial` 读取同源机器可读规则。
+
+
+========================
+SOURCE FILE: docs/knowledge07/interior.md
+========================
+# 完整内饰、家具与生活组景
+
+适用：空壳填充、功能室内、家具精细化、门框修复、软装与照明。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 完整墙地顶与净高
+- 主用途、活动顺序、容量与公私分区
+- 门窗、楼梯、工作面和固定家具
+
+## 执行规则
+
+1. 先解释每个区域的用途，留白必须有理由；不以物件数量或填充率验收。
+2. 家具拆主体、承托、靠背/扶手、框边、台面与使用侧，再组合成床头、厨房、吧台、阅读等活动组。
+3. 现代两层楼板/天花，光源嵌入；中世纪一层构造和有承托的灯笼分别处理。
+4. 1–9层功能房间、走道、楼梯和公共区全部有照明；不随机熄灭半数房间。
+5. 植物、帘、地毯和局部灯与家具同步设计；固定门窗和主要家具不参与装饰散点随机。
+6. 门扇、框、门楣、上下半扇、铰链、床头脚和方块实体必须在最终NBT检查。
+
+## 消费入口
+
+- `adapters/room06/src/build_room.py`
+- `adapters/room06/src/audit_room.py`
+- `tools/haf.py build-study --case room06`
+- `hafusion/habitat07.py:reading-room`
+
+## 案例与验收
+
+案例：`interior04`、`interior-detail05`、`room06`、`corner01`、`civic_center`。
+
+- 不看招牌仍辨认主用途
+- 接近点与隐私
+- 薄厚与尺度、可见支撑
+- 保持顶棚的眼高视图
+- 真实睡眠/储物/门与视觉分别待验
+
+## 当前边界
+
+- 未实现：任意户型自动高质量装修
+- 未实现：教程级材质精细度自动评分
+- 未实现：装饰椅子原版坐下动作
+
+通过 `python -X utf8 tools/haf.py skill show --name interior` 读取同源机器可读规则。
+
+
+========================
+SOURCE FILE: docs/knowledge07/orchestrator.md
+========================
+# Haibara’s Architect 完整编排
+
+适用：从需求到研究、建造、验收、归档与规则升级。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 需求与授权范围
+- 事实/原创/局部返工路线
+- 源案例与当前验收状态
+
+## 执行规则
+
+1. 先归档证据，再抽象规则，最后接入具体消费者和回归例；不因写了规则就宣布生成器已实现。
+2. 模型只提交结构化数据；路径、可运行适配器和权限由宿主决定。
+3. run不可覆盖；失败保留，修订新建；哈希只证明内部一致，不证明源身份或审美质量。
+4. 案例学习、构件配方、确定性规则与回归测试不是神经网络权重训练。
+5. 使用前读取CLI能力表，研究、规划、已生成、实机、用户认可分别记录。
+
+## 消费入口
+
+- `tools/haf.py workflow`
+- `tools/haf.py skill`
+- `tools/haf.py archive`
+- `hafusion/workflow06.py`
+- `hafusion/habitat07.py`
+
+## 案例与验收
+
+案例：`reading-garden`、`industrial-yard`、`room06`。
+
+- 输入、消费者、输出、验证、未完成范围五项齐全
+- 固定ID与独立随机通道
+- 不执行模型脚本或任意模块路径
+- 资料来源与发布许可保留
+
+## 当前边界
+
+- 未实现：无人值守研究到游戏的完整闭环
+- 未实现：模型权重训练
+- 未实现：个人skill自动安装
+
+通过 `python -X utf8 tools/haf.py skill show --name orchestrator` 读取同源机器可读规则。
+
+
+========================
+SOURCE FILE: docs/knowledge07/reconstruction.md
+========================
+# 现实建筑与特色建筑
+
+适用：新建筑复原、特色建筑研究、形体与立面返工。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 建筑身份、年代与范围
+- 逐构件图片/模型证据
+- 尺度和坐标、固定构件
+
+## 执行规则
+
+1. 按构件拆轮廓、空气层、外壳、内部层与接口；证据与推断分列。
+2. 图片和模型分别确认单位、方向、缺件；以构件取舍，不能整体平均融合。
+3. 四向同框45度与垂直正交俯视绑定最终NBT哈希。
+4. 新增案例必须有参数消费者；现有单案例网格代码不是通用高保真引擎。
+
+## 消费入口
+
+- `tools/haf.py build-case`
+- `tools/agent.py`
+- `hafusion/review.py`
+
+## 案例与验收
+
+案例：`canton`、`pazhou`、`guangzhou_customs`、`guangzhou_south`。
+
+- 主体宽深/收分/悬挑比例
+- 完整承托、门洞地坪、两格净空、屋面拼接
+- 灯光保持与伪内饰范围
+- 最终NBT回读与分项反馈
+
+## 当前边界
+
+- 未实现：自动相机恢复
+- 未实现：任意模型自动融合
+- 未实现：通用建筑自动生成
+
+通过 `python -X utf8 tools/haf.py skill show --name reconstruction` 读取同源机器可读规则。
+
+
+========================
+SOURCE FILE: docs/knowledge07/scene.md
+========================
+# 场景、街区与地形
+
+适用：乡村、骑楼、日式/大正街区、滨水城市和铁路周边场景。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 原地形或明确标注的自建高度场
+- 水系、山脊、岸线、铁路和固定地标
+- 功能节点、道路骨架与入户关系
+
+## 执行规则
+
+1. 先保护地形、水系和既有对象，再组织道路与地块。
+2. 主路、支路、入口有实际连接；技术可达不代替完整路幅与眼高辨识。
+3. 以用途、形体、朝向、分段标高和院界产生变化；不能只抖动矩形网格。
+4. 公共建筑配置到达、停留、坐席与照明；村镇屋脚、店前、后勤分别处理铺地。
+5. 广州塔和松山湖固定；海湾不填、西河保留、铁路边坡与隧道约束优先，未接入地形测量的城市图保持概念状态。
+
+## 消费入口
+
+- `hafusion/habitat07.py`
+- `tools/haf.py scene-plan`
+- `tools/haf.py scene-build`
+
+## 案例与验收
+
+案例：`urban_village20`、`rural13`、`tiangengli18`、`corner01`、`taisho13`。
+
+- 原始与最终地形差分
+- 水系保护、净空与模块重叠
+- 完整宽度、桥头和住宅入口
+- 公共与私宅边界、林冠与河岸
+
+## 当前边界
+
+- 未实现：自动从存档提取真实地形
+- 未实现：全城自动路网和任意建筑排布
+- 未实现：城市规划HTML直接生成NBT
+
+通过 `python -X utf8 tools/haf.py skill show --name scene` 读取同源机器可读规则。
+
+
+========================
+SOURCE FILE: docs/knowledge07/vegetation.md
+========================
+# 树木、植物、园林与装饰
+
+适用：林地、林缘、树冠层次、室内盆器、花箱、庭院与生活小物。这是仓库可复用工作规则；个人技能安装状态见主 README。
+
+## 输入
+
+- 候选位置、用途和环境
+- 完整树冠/叶冠包围范围
+- 根部或盆底承托、通路和窗景禁放区
+- 独立seed、稳定group_id与component_id
+
+## 执行规则
+
+1. 按林地—林缘—聚落形成疏密和层次，不在整片地面等距撒树。
+2. 容器、株形、支撑和背景分别设计；主景、高低呼应与留白同时存在。
+3. 先冻结地形、功能、门窗、灯与主家具，再在合法候选内变化种类、树冠、朝向和相对高度。
+4. 每个构件和随机通道独立寻址；换一组或新增一组不重抽其他已认可对象。
+5. 按完整叶冠与支撑检验；没有合法位置则拒绝/跳过并说明，不挤窄通道。
+6. 草、藤和旧化按环境与维护状态组织；不要每格独立抽材质。
+
+## 消费入口
+
+- `hafusion/habitat07.py:tree`
+- `hafusion/habitat07.py:planter`
+- `adapters/room06/src/build_room.py:plant-0.1`
+- `hafusion/variation06.py`
+
+## 案例与验收
+
+案例：`interior-detail05`、`room06`、`decoration03`、`tiangengli18`。
+
+- 相同构件ID两seed对照
+- 整体树冠与禁放区冲突
+- 根部/盆底支撑
+- 叶片persistent及目标版本状态
+- 同机位柔和感与林地覆盖评审
+
+## 当前边界
+
+- 未实现：自然生态/植物养护模拟
+- 未实现：任意原生地形自动选址
+- 未实现：植物研究SVG自动变成原有家具NBT
+
+通过 `python -X utf8 tools/haf.py skill show --name vegetation` 读取同源机器可读规则。
